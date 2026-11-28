@@ -84,7 +84,10 @@ const isActive = (path: string) => {
             <li class="col-span-2">
               <a
                 href={getRelativeLocaleUrl(locale, section)}
-                class:list={{ "active-nav": isActive(`/${section}`) }}
+                class:list={[
+                  "font-calligraphy text-lg",
+                  { "active-nav": isActive(`/${section}`) },
+                ]}
                 aria-current={isActive(`/${section}`) ? "page" : undefined}
               >
                 {postSections[section].title}

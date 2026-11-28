@@ -11,6 +11,10 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+@utility font-calligraphy {
+  font-family: "Gleaning Calligraphy", "Kaiti SC", STKaiti, KaiTi, serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-accent/75;

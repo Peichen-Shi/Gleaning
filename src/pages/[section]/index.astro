@@ -25,7 +25,11 @@ const posts = getSortedPosts(
 
 <Layout title={`${title} | ${config.site.title}`} {description}>
   <Header />
-  <Main pageTitle={title} pageDesc={description} class="pt-10">
+  <Main
+    pageTitle={title}
+    pageDesc={description}
+    class="[&>h1]:font-calligraphy [&>h1]:text-accent pt-10 [&>h1]:font-normal [&>h1]:tracking-wide"
+  >
     {
       posts.length ? (
         <ul>

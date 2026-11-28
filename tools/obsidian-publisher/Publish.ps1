@@ -165,7 +165,7 @@ try {
     $section = [System.Windows.Forms.ComboBox]::new()
     $section.DropDownStyle = 'DropDownList'
     $section.Dock = 'Top'
-    $section.Items.AddRange(@('麦芒', '长文'))
+    $section.Items.AddRange(@('麦芒', '麦秆'))
     $layout.Controls.Add($section)
     $hint = [System.Windows.Forms.Label]::new()
     $hint.AutoSize = $true

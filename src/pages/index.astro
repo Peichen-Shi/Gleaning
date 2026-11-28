@@ -34,7 +34,9 @@ const sections = postSectionIds.map(id => ({
           <section aria-labelledby={`heading-${id}`}>
             <div class="section-heading">
               <div>
-                <h2 id={`heading-${id}`}>{title}</h2>
+                <h2 id={`heading-${id}`} class="font-calligraphy text-accent">
+                  {title}
+                </h2>
                 <p>{description}</p>
               </div>
               <a href={href} aria-label={`查看全部${title}`}>
@@ -126,9 +128,9 @@ const sections = postSectionIds.map(id => ({
   }
 
   .section-heading h2 {
-    font-family: "Songti SC", STSong, SimSun, serif;
-    font-size: 1.75rem;
-    font-weight: 700;
+    font-size: clamp(1.8rem, 3vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: 0.06em;
   }
 
   .section-heading a {

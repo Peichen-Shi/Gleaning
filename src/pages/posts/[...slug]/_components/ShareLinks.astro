@@ -1,54 +1,67 @@
 ---
-import LinkButton from "@/components/LinkButton.astro";
-import { tplStr, useTranslations } from "@/i18n";
-import config from "@/config";
+import { useTranslations } from "@/i18n";
 
-const { shareLinks } = config;
+const { title } = Astro.props as { title: string };
 const t = useTranslations(Astro.currentLocale);
-
-const icons = import.meta.glob<{
-  default: (_props: Record<string, unknown>) => unknown;
-}>("/src/assets/icons/socials/*.svg");
-
-const pageUrl = Astro.url;
-
-const platformLabel = (name: string) =>
-  name.charAt(0).toUpperCase() + name.slice(1);
-
-const items = await Promise.all(
-  shareLinks.map(async ({ name, url, linkTitle }) => {
-    const mod = await icons[`/src/assets/icons/socials/${name}.svg`]?.();
-    const Icon = mod?.default;
-    const title =
-      linkTitle ??
-      (name === "mail"
-        ? t.post.sharePostViaEmail
-        : tplStr(t.post.sharePostOn, { platform: platformLabel(name) }));
-    return { url, title, Icon };
-  })
-);
+const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const weibo = new URL("https://service.weibo.com/share/share.php");
+weibo.searchParams.set("url", url);
+weibo.searchParams.set("title", title);
 ---
 
-{
-  items.some(({ Icon }) => Icon) && (
-    <div class="flex flex-none flex-col items-center justify-center gap-1 md:items-start">
-      <span class="italic">{t.post.sharePostIntro}</span>
-      <div class="text-center">
-        {items.map(({ url, title, Icon }) =>
-          Icon ? (
-            <LinkButton
-              href={`${url}${pageUrl}`}
-              class="scale-90 p-2 hover:rotate-6 sm:p-1"
-              title={title}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
-              <span class="sr-only">{title}</span>
-            </LinkButton>
-          ) : null
-        )}
-      </div>
-    </div>
-  )
-}
+<div class="grid gap-2" data-share>
+  <p class="text-muted-foreground text-sm">{t.post.sharePostIntro}</p>
+  <div class="flex flex-wrap gap-2 text-sm">
+    <button
+      type="button"
+      class="border-border text-accent hover:bg-muted rounded border px-3 py-2"
+      data-copy-share
+      data-url={url}
+    >
+      复制链接给微信或 QQ
+    </button>
+    <a
+      class="border-border text-accent hover:bg-muted rounded border px-3 py-2"
+      href={weibo.href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      分享到微博
+    </a>
+  </div>
+  <label class="text-muted-foreground text-sm" data-share-fallback hidden>
+    选中网址并复制
+    <input
+      class="border-border bg-background text-foreground block w-full rounded border p-2"
+      type="url"
+      value={url}
+      readonly
+    />
+  </label>
+  <p class="text-muted-foreground text-sm empty:hidden" role="status"></p>
+</div>
+
+<script>
+  document.addEventListener("click", async event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>("[data-copy-share]");
+    const block = button?.closest("[data-share]");
+    const url = button?.dataset.url;
+    const status = block?.querySelector("[role='status']");
+    if (!url || !status) return;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "链接已复制，可以粘贴到微信或 QQ。";
+    } catch {
+      const fallback = block?.querySelector<HTMLLabelElement>(
+        "[data-share-fallback]"
+      );
+      if (!fallback) return;
+      fallback.hidden = false;
+      const input = fallback.querySelector("input");
+      input?.focus();
+      input?.select();
+    }
+  });
+</script>

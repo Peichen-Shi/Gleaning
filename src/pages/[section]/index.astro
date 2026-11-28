@@ -1,0 +1,42 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Main from "@/components/Main.astro";
+import Card from "@/components/Card.astro";
+import Footer from "@/components/Footer.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { postSectionIds, postSections } from "@/utils/postSections";
+import config from "@/config";
+
+export function getStaticPaths() {
+  return postSectionIds.map(section => ({
+    params: { section },
+    props: { section },
+  }));
+}
+
+const { section } = Astro.props;
+const { title, description } = postSections[section];
+const posts = getSortedPosts(
+  await getCollection("posts", ({ data }) => data.section === section)
+);
+---
+
+<Layout title={`${title} | ${config.site.title}`} {description}>
+  <Header />
+  <Main pageTitle={title} pageDesc={description} class="pt-10">
+    {
+      posts.length ? (
+        <ul>
+          {posts.map(post => (
+            <Card {...post} />
+          ))}
+        </ul>
+      ) : (
+        <p class="text-muted-foreground py-6">这里还没有文章。</p>
+      )
+    }
+  </Main>
+  <Footer />
+</Layout>

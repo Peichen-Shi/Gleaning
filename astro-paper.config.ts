@@ -4,11 +4,11 @@ export default defineAstroPaperConfig({
   site: {
     url: "https://gleaning-cda.pages.dev/",
     title: "Gleaning",
-    description: "阅读，随笔，与科研。",
+    description: "拾穗的个人博客，收录小记与长文。",
     author: "Peichen Shi",
     profile: "https://github.com/Peichen-Shi",
     ogImage: "default-og.jpg",
-    lang: "en",
+    lang: "zh-CN",
     timezone: "Asia/Shanghai",
     dir: "ltr",
   },
@@ -22,21 +22,10 @@ export default defineAstroPaperConfig({
     dynamicOgImage: true,
     showArchives: true,
     showBackButton: true,
-    editPost: {
-  enabled: true,
-  url: "https://github.com/Peichen-Shi/Gleaning/edit/main/",
-},
+    editPost: { enabled: false },
     search: "pagefind",
   },
   socials: [
-  { name: "github", url: "https://github.com/Peichen-Shi" },
-],
-  shareLinks: [
-    { name: "whatsapp", url: "https://wa.me/?text=" },
-    { name: "facebook", url: "https://www.facebook.com/sharer.php?u=" },
-    { name: "x",        url: "https://x.com/intent/post?url=" },
-    { name: "telegram", url: "https://t.me/share/url?url=" },
-    { name: "pinterest", url: "https://pinterest.com/pin/create/button/?url=" },
-    { name: "mail",     url: "mailto:?subject=See%20this%20post&body=" },
+    { name: "github", url: "https://github.com/Peichen-Shi", linkTitle: "拾穗的 GitHub 主页" },
   ],
 });

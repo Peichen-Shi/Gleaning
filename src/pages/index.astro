@@ -1,118 +1,80 @@
 ---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
+import { postSectionIds, postSections } from "@/utils/postSections";
 import config from "@/config";
 
-const { socials, posts: postsConfig } = config;
-
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
-const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const posts = getSortedPosts(await getCollection("posts"));
 const homePath = getRelativeLocaleUrl(locale, "");
+const sections = postSectionIds.map(id => ({
+  ...postSections[id],
+  id,
+  href: getRelativeLocaleUrl(locale, id),
+  posts: posts.filter(({ data }) => data.section === id),
+}));
 ---
 
 <Layout>
   <Header />
-  <main
-    id="main-content"
-    data-layout="index"
-    data-home-path={homePath}
-    class="app-layout my-1"
-  >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
-      <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        Gleaning
-      </h1>
-      <a
-        target="_blank"
-        href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-        class="inline-block"
-        aria-label="RSS Feed"
-        title="RSS Feed"
-      >
-        <IconRss
-          width={20}
-          height={20}
-          class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
-        />
-        <span class="sr-only">RSS Feed</span>
-      </a>
+  <main id="main-content" data-home-path={homePath} class="home-sheet">
+    <div class="opening">
+      <div class="opening-copy">
+        <h1>拾穗</h1>
+        <blockquote class="signature">
+          <span>我生来就是一个动词</span>
+          <span>喜欢换条路走而迷失</span>
+        </blockquote>
+        <p>这里收录我读书时的感悟和生活里想留下的片段。</p>
+      </div>
+      <nav class="section-index" aria-label="栏目索引">
+        <h2>目录</h2>
+        <ul>
+          {
+            sections.map(({ title, href, posts }) => (
+              <li>
+                <a href={href}>
+                  <span>{title}</span>
+                  <small>{posts.length} 篇</small>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
 
-            <p>
-        欢迎来到 Gleaning。这是拾穗的个人博客，
-        记录读书感悟、生活随笔，以及深度学习中的学习笔记与科研思考。
-      </p>
-      <p class="mt-2">
-        我生来就是一个动词
-        喜欢换条路走而迷失
-      </p>
+    <div class="home-sections">
       {
-        socials.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">
-              {t.home.socialLinks}:
+        sections.map(({ id, title, description, href, posts }) => (
+          <section aria-labelledby={`heading-${id}`}>
+            <div class="section-heading">
+              <div>
+                <h2 id={`heading-${id}`}>{title}</h2>
+                <p>{description}</p>
+              </div>
+              <a href={href} aria-label={`查看全部${title}`}>
+                查看全部 <span aria-hidden="true">→</span>
+              </a>
             </div>
-            <Socials />
-          </div>
-        )
+            {posts.length ? (
+              <ul>
+                {posts.slice(0, config.posts.perIndex).map(post => (
+                  <Card variant="h3" {...post} />
+                ))}
+              </ul>
+            ) : (
+              <p class="empty-section">这里还没有文章。</p>
+            )}
+          </section>
+        ))
       }
-    </section>
-
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
     </div>
   </main>
   <Footer />
@@ -120,11 +82,154 @@ const homePath = getRelativeLocaleUrl(locale, "");
 
 <script>
   document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset;
-    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-    if (indexLayout?.layout) {
-      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
-    }
+    const homePath =
+      document.querySelector<HTMLElement>("[data-home-path]")?.dataset.homePath;
+    if (homePath) sessionStorage.setItem("backUrl", homePath);
   });
 </script>
+
+<style>
+  @font-face {
+    font-family: "Gleaning Signature";
+    src: url("../assets/fonts/gleaning-signature.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  .home-sheet {
+    width: min(calc(100% - 3rem), 68rem);
+    margin-inline: auto;
+    padding-bottom: 4rem;
+  }
+
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem);
+    align-items: end;
+    gap: clamp(2rem, 8vw, 6rem);
+    padding: clamp(2.75rem, 7vw, 5.75rem) clamp(0rem, 3vw, 2rem) 3rem;
+    border-bottom: 1px solid var(--accent);
+  }
+
+  .opening h1 {
+    color: var(--accent);
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: clamp(3.7rem, 10vw, 7.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.055em;
+  }
+
+  .signature {
+    margin-block: 1.6rem 1rem;
+    color: var(--foreground);
+    font-family:
+      "Gleaning Signature", "Kaiti SC", STKaiti, KaiTi, "Noto Serif CJK SC",
+      "Songti SC", serif;
+    font-size: clamp(1.3rem, 3.1vw, 2.25rem);
+    line-height: 1.65;
+    letter-spacing: 0.035em;
+  }
+
+  .signature span {
+    display: block;
+  }
+
+  .opening-copy > p,
+  .section-heading p,
+  .empty-section {
+    color: var(--muted-foreground);
+    font-size: 0.925rem;
+    line-height: 1.75;
+  }
+
+  .section-index {
+    padding: 1rem 1.25rem;
+    background: var(--muted);
+    border-top: 1px solid var(--accent);
+  }
+
+  .section-index h2 {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    margin-block: 0.15rem 0.5rem;
+  }
+
+  .section-index a {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    padding: 0.68rem 0.05rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-index a:hover,
+  .section-heading a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .section-index small {
+    color: var(--muted-foreground);
+  }
+
+  .home-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 6vw, 4rem);
+    padding-block: 2.25rem;
+  }
+
+  .home-sections section + section {
+    padding-inline-start: clamp(1.5rem, 4vw, 3rem);
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-heading h2 {
+    font-family: "Songti SC", STSong, SimSun, serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  .section-heading a {
+    color: var(--accent);
+    font-size: 0.875rem;
+    padding-block: 0.5rem;
+  }
+
+  .empty-section {
+    padding-top: 1.5rem;
+  }
+
+  @media (max-width: 44rem) {
+    .home-sheet {
+      width: calc(100% - 2rem);
+    }
+    .opening,
+    .home-sections {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+    .opening {
+      padding-inline: 0;
+    }
+    .home-sections section + section {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+</style>

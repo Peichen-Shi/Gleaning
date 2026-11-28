@@ -27,6 +27,8 @@ const pathWithoutTrailingSlash =
     : relativePath;
 
 const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
+const isHome = currentPath === "/";
+const Brand = isHome ? "h1" : "div";
 
 const isActive = (path: string) => {
   const currentPathArray = currentPath.split("/").filter(p => p.trim());
@@ -49,19 +51,21 @@ const isActive = (path: string) => {
   <div
     class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"
   >
-    <a
-      href={getRelativeLocaleUrl(locale, "")}
-      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
-    >
-      {site.title}
-    </a>
+    <Brand class:list={["wordmark", { "wordmark-home": isHome }]}>
+      <a
+        href={getRelativeLocaleUrl(locale, "")}
+        aria-current={isHome ? "page" : undefined}
+      >
+        {site.title}
+      </a>
+    </Brand>
     <nav
       id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
+      class="flex min-h-12 w-full flex-col items-center sm:ms-2 sm:min-h-0 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
     >
       <button
         id="menu-btn"
-        class="focus-outline self-end p-2 sm:hidden"
+        class="focus-outline min-h-12 self-end p-2 sm:hidden"
         aria-label={t.a11y.openMenu}
         aria-expanded="false"
         aria-controls="menu-items"
@@ -161,6 +165,31 @@ const isActive = (path: string) => {
     </nav>
   </div>
 </header>
+
+<style>
+  .wordmark {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 1rem;
+    color: var(--accent);
+    font-family: "Songti SC", STSong, SimSun, serif;
+    font-size: clamp(2.05rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  .wordmark-home {
+    font-size: clamp(2.7rem, 7vw, 5.8rem);
+  }
+
+  @media (min-width: 40rem) {
+    .wordmark {
+      position: static;
+    }
+  }
+</style>
 
 <script>
   function toggleNav() {

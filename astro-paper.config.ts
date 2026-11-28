@@ -3,7 +3,7 @@ import { defineAstroPaperConfig } from "./src/types/config";
 export default defineAstroPaperConfig({
   site: {
     url: "https://gleaning-cda.pages.dev/",
-    title: "Gleaning",
+    title: "拾穗",
     description: "拾穗的个人博客，收录小记与长文。",
     author: "Peichen Shi",
     profile: "https://github.com/Peichen-Shi",

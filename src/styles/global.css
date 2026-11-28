@@ -3,6 +3,12 @@
 @import "./typography.css";
 @import "rehype-callouts/theme/obsidian";
 
+@font-face {
+  font-family: "Gleaning Calligraphy";
+  src: url("../assets/fonts/gleaning-signature.woff2") format("woff2");
+  font-display: swap;
+}
+
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @layer base {

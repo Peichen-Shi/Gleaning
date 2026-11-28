@@ -51,7 +51,7 @@ const isActive = (path: string) => {
   <div
     class="border-border bg-background relative flex w-full items-baseline justify-between border-b py-4 sm:items-center sm:py-6"
   >
-    <Brand class:list={["wordmark", { "wordmark-home": isHome }]}>
+    <Brand class="wordmark">
       <a
         href={getRelativeLocaleUrl(locale, "")}
         aria-current={isHome ? "page" : undefined}
@@ -170,18 +170,14 @@ const isActive = (path: string) => {
   .wordmark {
     position: absolute;
     inset-inline-start: 0;
-    top: 1rem;
+    top: 1.35rem;
     color: var(--accent);
-    font-family: "Songti SC", STSong, SimSun, serif;
-    font-size: clamp(2.05rem, 4vw, 3rem);
-    font-weight: 700;
-    letter-spacing: 0.045em;
-    line-height: 1.05;
+    font-family: "Gleaning Calligraphy", "Kaiti SC", STKaiti, KaiTi, serif;
+    font-size: clamp(2.05rem, 1.65rem + 1.1vw, 2.65rem);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
     white-space: nowrap;
-  }
-
-  .wordmark-home {
-    font-size: clamp(2.7rem, 7vw, 5.8rem);
   }
 
   @media (min-width: 40rem) {
